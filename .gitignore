@@ -18,6 +18,7 @@ coverage/
 /equipe/
 /docs/*
 !/docs/horas.md
+!/docs/sql.md
 
 # Editores
 .vs/
