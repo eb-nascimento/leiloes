@@ -1,0 +1,27 @@
+# Dependências e arquivos gerados
+node_modules/
+dist/
+bin/
+obj/
+coverage/
+
+# Configuração local; exemplos sem segredos podem ser versionados
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Contexto local de trabalho e ferramentas
+.impeccable/
+/PRODUCT.md
+/DESIGN.md
+/equipe/
+/docs/*
+!/docs/horas.md
+
+# Editores
+.vs/
+.vscode/
+*.user
+*.suo
+*.log
