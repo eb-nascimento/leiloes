@@ -7,7 +7,9 @@ afterEach(cleanup);
 describe('interface de lotes', () => {
   it('filtra os lotes pelo tipo selecionado', () => {
     render(<App />);
-    fireEvent.change(screen.getByLabelText('Tipo'), { target: { value: 'Imóvel' } });
+    fireEvent.change(screen.getByLabelText('Tipo'), {
+      target: { value: 'Imóvel' },
+    });
     expect(screen.getByText('Casa residencial')).toBeInTheDocument();
     expect(screen.queryByText('Sedã urbano 2021')).not.toBeInTheDocument();
   });
@@ -15,7 +17,9 @@ describe('interface de lotes', () => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Sedã urbano 2021/ }));
-    expect(screen.getByRole('heading', { name: 'Sedã urbano 2021' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Sedã urbano 2021' }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Dar lance' })).toBeDisabled();
     vi.restoreAllMocks();
   });
@@ -26,10 +30,16 @@ describe('interface de lotes', () => {
     const cpf = screen.getByLabelText('CPF');
     fireEvent.change(cpf, { target: { value: '12345678900' } });
     fireEvent.blur(cpf);
-    expect(screen.getByText('Informe um CPF válido com 11 dígitos.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Salvar cadastro' })).toBeDisabled();
+    expect(
+      screen.getByText('Informe um CPF válido com 11 dígitos.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Salvar cadastro' }),
+    ).toBeDisabled();
     fireEvent.change(cpf, { target: { value: '52998224725' } });
-    expect(screen.queryByText('Informe um CPF válido com 11 dígitos.')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('Informe um CPF válido com 11 dígitos.'),
+    ).not.toBeInTheDocument();
     vi.restoreAllMocks();
   });
   it('mostra os campos administrativos sem permitir cadastro fictício', () => {
@@ -38,7 +48,9 @@ describe('interface de lotes', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Administração' }));
     fireEvent.click(screen.getByRole('button', { name: 'Prévia do cadastro' }));
     expect(screen.getByLabelText('URL da imagem')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Cadastrar lote' })).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: 'Cadastrar lote' }),
+    ).toBeDisabled();
     vi.restoreAllMocks();
   });
 });
