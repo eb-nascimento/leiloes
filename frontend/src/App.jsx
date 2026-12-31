@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AdminPreview, PerfilPreview } from './PreviewForms';
+import { acompanharLogin, entrarComGoogle, sair } from './auth';
 
 // Dados locais apenas para visualizar a interface; não representam leilões reais.
 const lots = [
@@ -83,10 +84,41 @@ function Card({ lot, open }) {
 }
 
 export default function App() {
+  const [usuario, setUsuario] = useState(null);
+  const [verificandoLogin, setVerificandoLogin] = useState(true);
+  const [processandoLogin, setProcessandoLogin] = useState(false);
+  const [erroLogin, setErroLogin] = useState('');
   const [page, setPage] = useState('list');
   const [selected, setSelected] = useState(null);
   const [type, setType] = useState('Todos');
   const [status, setStatus] = useState('Todos');
+  useEffect(() => acompanharLogin(
+    (user) => {
+      setUsuario(user);
+      setVerificandoLogin(false);
+    },
+    () => {
+      setErroLogin('Não foi possível iniciar o login. Confira a configuração e tente novamente.');
+      setVerificandoLogin(false);
+    },
+  ), []);
+
+  const alterarLogin = async () => {
+    setProcessandoLogin(true);
+    setErroLogin('');
+    try {
+      if (usuario) await sair();
+      else await entrarComGoogle();
+    } catch (error) {
+      if (error.code === 'auth/popup-closed-by-user') {
+        setErroLogin('A janela de login foi fechada. Tente novamente quando quiser.');
+      } else {
+        setErroLogin('Não foi possível entrar ou sair. Confira sua conexão e tente novamente.');
+      }
+    } finally {
+      setProcessandoLogin(false);
+    }
+  };
   const filtered = lots.filter(
     (l) =>
       (type === 'Todos' || l.type === type) &&
@@ -114,15 +146,17 @@ export default function App() {
             <button onClick={() => go('list')}>Explorar lotes</button>
             <button onClick={() => go('admin')}>Administração</button>
           </nav>
-          <button className="login" onClick={() => go('profile')}>
-            Ver cadastro
+          {usuario && <button onClick={() => go('profile')}>Ver cadastro</button>}
+          <button className="login" onClick={alterarLogin} disabled={verificandoLogin || processandoLogin}>
+            {verificandoLogin ? 'Verificando...' : processandoLogin ? 'Aguarde...' : usuario ? 'Sair' : 'Entrar com Google'}
           </button>
         </div>
       </header>
       <div className="notice" role="status">
-        Prévia visual · Dados fictícios. Login, cadastro e lances aguardam
-        integração.
+        Prévia visual · Lotes fictícios. Cadastro e lances ainda não estão integrados.
       </div>
+      {usuario && <div className="notice" role="status">Conectado como {usuario.email || usuario.displayName || 'usuário'}</div>}
+      {erroLogin && <div className="notice field-error" role="alert">{erroLogin}</div>}
       {page === 'list' && (
         <>
           <section className="hero">

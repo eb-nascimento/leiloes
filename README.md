@@ -1,6 +1,6 @@
 # Sistema de Leilões
 
-Projeto em desenvolvimento para um desafio técnico. Atualmente há uma prévia da interface em React, com quatro lotes fictícios mantidos no navegador. Filtros e abertura de detalhes funcionam na prévia; cadastro, autenticação e lances ainda não estão integrados.
+Projeto em desenvolvimento para um desafio técnico. Atualmente há uma prévia da interface em React, com quatro lotes fictícios mantidos no navegador. Filtros e abertura de detalhes funcionam na prévia; há login Google via Firebase configurável, enquanto cadastro e lances ainda não estão integrados.
 
 ## Executar a prévia
 

@@ -112,8 +112,7 @@ export function AdminPreview({ voltar, lots }) {
         </button>
       </div>
       <div className="preview-box" role="note">
-        Prévia demonstrativa. O acesso administrativo será protegido pela API
-        após a integração.
+        Prévia demonstrativa. O cadastro nesta tela ainda não está integrado.
       </div>
       {criando ? (
         <section className="admin-form">

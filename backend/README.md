@@ -1,6 +1,6 @@
 # API de leilões
 
-Esta é uma estrutura inicial em ASP.NET Core, ainda sem endpoints ou regras de negócio. O projeto usa .NET 8 como ponto de partida; a versão deve ser revisada antes da entrega.
+Esta é uma estrutura inicial em ASP.NET Core. A listagem `GET /lotes` aceita os filtros `tipo` (veiculo ou imovel) e `situacao` (em_breve, aberto ou encerrado). `POST /lotes` exige token Firebase válido com e-mail verificado correspondente ao administrador configurado. Os projetos usam .NET 10 LTS.
 
 Com um SDK compatível instalado, execute `dotnet build` em `backend/Leiloes.Api`. O projeto inclui o provedor PostgreSQL do Entity Framework Core, entidades e uma migração inicial. Defina a variável `ConnectionStrings__Leiloes` no ambiente com uma string de conexão PostgreSQL, por exemplo `Host=localhost;Port=5432;Database=leiloes;Username=USUARIO;Password=SENHA`, substituindo os marcadores por credenciais locais. Não salve credenciais reais no repositório. A configuração é usada quando o contexto é solicitado; ainda não testa conexão ao iniciar.
 
@@ -12,10 +12,16 @@ Para testar a conexão, configure `ConnectionStrings__Leiloes` no terminal com o
 
 Para criar as tabelas em um banco novo, execute `dotnet tool restore` na raiz e, com a variável de conexão configurada, `dotnet tool run dotnet-ef database update --project backend/Leiloes.Api`. A migração cria as tabelas e o histórico de migrações; não inclui dados fictícios. O CPF é armazenado com 11 dígitos e índice único; a validação dos dígitos verificadores ainda deve ser implementada na API.
 
+## Autenticação administrativa
+
+Preencha `FIREBASE_PROJECT_ID` e `FIREBASE_ADMIN_EMAIL` no `.env` local. No PowerShell, execute `./backend/run-api.ps1` na raiz: esse script passa a configuração ao processo da API. O cliente deve enviar o ID token do Firebase no cabeçalho `Authorization: Bearer <token>`. A API verifica o token e exige e-mail verificado igual ao configurado; retorna 401 para token ausente ou inválido, 403 para usuário sem permissão e 503 se não puder verificar a autenticação. A verificação não consulta revogação do token. A interface ainda não está integrada ao Firebase.
+
+Para testes com emulador, inicie `firebase emulators:start --only auth --project demo-leiloes`, use o mesmo ID de projeto no `.env` e defina no PowerShell `$env:ASPNETCORE_ENVIRONMENT = 'Development'` e `$env:FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9099'` antes de iniciar a API. Nunca use o emulador em produção: ele aceita tokens sem assinatura; a API bloqueia sua configuração fora de Development. Os serviços da API e do emulador ainda não estão no Compose.
+
 ## Organização prevista
 
 - **Controllers**: recebem as requisições HTTP e retornam as respostas.
 - **Regras de negócio**: verificam se as operações, como um lance, são permitidas.
 - **Dados**: conectam a API ao PostgreSQL e guardam as informações.
 
-Essas partes serão criadas conforme forem necessárias. Esta estrutura não implementa autenticação nem deve ser considerada uma API funcional.
+As demais operações, a integração com a interface e as regras de lance ainda serão implementadas.
