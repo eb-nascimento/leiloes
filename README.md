@@ -1,6 +1,6 @@
 # Sistema de Leilões
 
-Projeto em desenvolvimento para um desafio técnico. Atualmente há uma prévia da interface em React, com quatro lotes fictícios mantidos no navegador. Há login Google e cadastro de perfil integrados à API; listagem real, administração e lances ainda não estão integrados à interface.
+Projeto em desenvolvimento para um desafio técnico. A interface React consulta a listagem de lotes na API e inclui login Google e cadastro de perfil. Administração e lances ainda não estão integrados à interface.
 
 ## Executar a prévia
 
@@ -13,7 +13,7 @@ npm run dev
 
 Abra o endereço informado pelo Vite. As fotografias dependem de acesso à internet. Para executar os testes existentes, use `npm test`; para gerar a versão de produção da prévia, `npm run build`.
 
-Consulte [frontend/README.md](frontend/README.md) para as limitações e fontes das imagens. Há uma estrutura inicial de API e banco PostgreSQL, com migração e serviço de banco no Docker Compose. Ela ainda não implementa as operações do sistema nem está integrada à interface; Firebase e os demais serviços do Compose continuam pendentes. Os comandos acima executam somente a interface.
+Consulte [frontend/README.md](frontend/README.md) para configuração e limitações. A API e o banco precisam estar em execução para carregar os lotes e o perfil; os comandos acima executam somente a interface. Os demais serviços do Compose continuam pendentes.
 
 ## Documentação
 

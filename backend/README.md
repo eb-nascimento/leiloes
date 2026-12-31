@@ -12,6 +12,16 @@ Para testar a conexão, configure `ConnectionStrings__Leiloes` no terminal com o
 
 Para criar as tabelas em um banco novo, execute `dotnet tool restore` na raiz e, com a variável de conexão configurada, `dotnet tool run dotnet-ef database update --project backend/Leiloes.Api`. A migração cria as tabelas e o histórico de migrações; não inclui dados fictícios. A API valida o CPF e o armazena com 11 dígitos; o índice único no banco impede duplicações.
 
+Para adicionar seis lotes fictícios sem apagar dados existentes, com o banco e as tabelas já criados, execute na raiz pelo PowerShell:
+
+```powershell
+Get-Content -Raw -Encoding UTF8 'backend/dados/seis-lotes-demonstracao.sql' | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U leiloes -d leiloes
+```
+
+A carga não duplica os lotes se executada novamente sem alterações. Os horários são relativos à primeira execução, e as situações mudam com o passar do tempo. Esta carga parcial não inclui lances nem satisfaz os mínimos do desafio; as fontes das imagens estão no README do frontend.
+
+Quem já executou a versão anterior da carga deve executar primeiro `backend/dados/ajustar-lotes-demonstracao.sql` pelo mesmo comando, substituindo o nome do arquivo. O ajuste só altera os lotes originais identificados no script se ainda não tiverem lances; confira o resultado antes de repetir a carga atualizada.
+
 ## Autenticação administrativa
 
 Preencha `FIREBASE_PROJECT_ID` e `FIREBASE_ADMIN_EMAIL` no `.env` local. No PowerShell, execute `./backend/run-api.ps1` na raiz: esse script passa a configuração ao processo da API. O cliente deve enviar o ID token do Firebase no cabeçalho `Authorization: Bearer <token>`. A API verifica o token e exige e-mail verificado igual ao configurado; retorna 401 para token ausente ou inválido, 403 para usuário sem permissão e 503 se não puder verificar a autenticação. A verificação não consulta revogação do token. A interface ainda não está integrada ao Firebase.

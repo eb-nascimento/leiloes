@@ -2,58 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { AdminPreview, PerfilPreview } from './PreviewForms';
 import { acompanharLogin, entrarComGoogle, sair } from './auth';
 import { consultarPerfil, salvarPerfil } from './perfilApi';
+import { listarLotes } from './lotesApi';
 
-// Dados locais apenas para visualizar a interface; não representam leilões reais.
-const lots = [
-  {
-    id: 1,
-    type: 'Veículo',
-    title: 'Sedã urbano 2021',
-    description: 'Veículo fictício para demonstração da plataforma.',
-    status: 'Aberto',
-    value: 42500,
-    bids: 8,
-    end: '15 jan 2027, 14h',
-    image:
-      'https://images.pexels.com/photos/4753032/pexels-photo-4753032.jpeg?auto=compress&cs=tinysrgb&w=900',
-  },
-  {
-    id: 2,
-    type: 'Veículo',
-    title: 'Veículo de passeio 2020',
-    description: 'Veículo fictício para demonstração da plataforma.',
-    status: 'Em breve',
-    value: 29000,
-    bids: 0,
-    end: '18 jan 2027, 10h',
-    image:
-      'https://images.pexels.com/photos/7400548/pexels-photo-7400548.jpeg?auto=compress&cs=tinysrgb&w=900',
-  },
-  {
-    id: 3,
-    type: 'Imóvel',
-    title: 'Casa residencial',
-    description: 'Imóvel fictício para demonstração da plataforma.',
-    status: 'Aberto',
-    value: 240000,
-    bids: 4,
-    end: '20 jan 2027, 15h',
-    image:
-      'https://images.pexels.com/photos/7587880/pexels-photo-7587880.jpeg?auto=compress&cs=tinysrgb&w=900',
-  },
-  {
-    id: 4,
-    type: 'Veículo',
-    title: 'Veículo de passeio 2019',
-    description: 'Veículo fictício para demonstração da plataforma.',
-    status: 'Encerrado',
-    value: 58000,
-    bids: 0,
-    end: '10 jan 2027, 16h',
-    image:
-      'https://images.pexels.com/photos/9827758/pexels-photo-9827758.jpeg?auto=compress&cs=tinysrgb&w=900',
-  },
-];
 const money = (value) =>
   value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
@@ -71,7 +21,6 @@ function Card({ lot, open }) {
           Lote {String(lot.id).padStart(3, '0')} • {lot.type}
         </span>
         <h3>{lot.title}</h3>
-        <p>Imagem ilustrativa</p>
         <div className="divider" />
         <p>{lot.bids ? 'Lance atual' : 'Valor inicial'}</p>
         <strong>{money(lot.value)}</strong>
@@ -96,6 +45,28 @@ export default function App() {
   const [selected, setSelected] = useState(null);
   const [type, setType] = useState('Todos');
   const [status, setStatus] = useState('Todos');
+  const [lots, setLots] = useState([]);
+  const [estadoLotes, setEstadoLotes] = useState('carregando');
+  const [tentativaLotes, setTentativaLotes] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let ativo = true;
+    setEstadoLotes('carregando');
+    listarLotes({ tipo: type, situacao: status, signal: controller.signal })
+      .then((resultado) => {
+        if (!ativo) return;
+        setLots(resultado);
+        setEstadoLotes('pronto');
+      })
+      .catch(() => {
+        if (ativo) setEstadoLotes('erro');
+      });
+    return () => {
+      ativo = false;
+      controller.abort();
+    };
+  }, [type, status, tentativaLotes]);
   useEffect(() => acompanharLogin(
     (user) => {
       setUsuario(user);
@@ -152,11 +123,6 @@ export default function App() {
       setProcessandoLogin(false);
     }
   };
-  const filtered = lots.filter(
-    (l) =>
-      (type === 'Todos' || l.type === type) &&
-      (status === 'Todos' || l.status === status),
-  );
   const go = (next) => {
     setPage(next);
     window.scrollTo(0, 0);
@@ -167,7 +133,7 @@ export default function App() {
         <div className="header-inner">
           <button
             className="brand"
-            onClick={() => go('list')}
+            onClick={() => { setType('Todos'); go('list'); }}
             aria-label="Leva, página inicial"
           >
             <span className="brand-word">
@@ -176,17 +142,20 @@ export default function App() {
             <small>leilões</small>
           </button>
           <nav aria-label="Navegação principal">
-            <button onClick={() => go('list')}>Explorar lotes</button>
-            <button onClick={() => go('admin')}>Administração</button>
+            <button aria-current={page === 'list' && type === 'Todos' ? 'page' : undefined} onClick={() => { setType('Todos'); go('list'); }}>Todos os lotes</button>
+            <button aria-current={page === 'list' && type === 'Veículo' ? 'page' : undefined} onClick={() => { setType('Veículo'); go('list'); }}>Veículos</button>
+            <button aria-current={page === 'list' && type === 'Imóvel' ? 'page' : undefined} onClick={() => { setType('Imóvel'); go('list'); }}>Imóveis</button>
+            <button aria-current={page === 'admin' ? 'page' : undefined} onClick={() => go('admin')}>Administração</button>
           </nav>
-          {usuario && <button className="profile-link" onClick={() => go('profile')}>Ver cadastro</button>}
+          {usuario && page !== 'profile' && <button className="profile-link" onClick={() => go('profile')}>Meu cadastro</button>}
+          {usuario && page === 'profile' && <span className="profile-current" aria-current="page">Meu cadastro</span>}
           <button className="login" onClick={alterarLogin} disabled={verificandoLogin || processandoLogin}>
             {verificandoLogin ? 'Verificando...' : processandoLogin ? 'Aguarde...' : usuario ? 'Sair' : 'Entrar com Google'}
           </button>
         </div>
       </header>
       <div className="notice" role="status">
-        Prévia visual · Lotes fictícios. Lances ainda não estão integrados.
+        Lances e detalhes completos ainda não estão integrados.
       </div>
       {usuario && <div className="notice" role="status">Conectado como {usuario.email || usuario.displayName || 'usuário'}</div>}
       {erroLogin && <div className="notice field-error" role="alert">{erroLogin}</div>}
@@ -219,15 +188,15 @@ export default function App() {
           <main className="container" id="lotes">
             <div className="section-heading">
               <div>
-                <h2>Lotes em destaque</h2>
+                <h2>{type === 'Veículo' ? 'Veículos' : type === 'Imóvel' ? 'Imóveis' : 'Lotes em destaque'}</h2>
                 <p>Encontre um lote para você.</p>
               </div>
-              <span className="result-count" role="status" aria-live="polite">
-                {filtered.length}{' '}
-                {filtered.length === 1
+              {estadoLotes === 'pronto' && <span className="result-count" role="status" aria-live="polite">
+                {lots.length}{' '}
+                {lots.length === 1
                   ? 'lote encontrado'
                   : 'lotes encontrados'}
-              </span>
+              </span>}
             </div>
             <div className="filters">
               <label>
@@ -260,9 +229,14 @@ export default function App() {
                 Limpar filtros
               </button>
             </div>
-            {filtered.length ? (
+            {estadoLotes === 'carregando' && <div className="empty" role="status">Carregando lotes...</div>}
+            {estadoLotes === 'erro' && <div className="empty" role="alert">
+              Não foi possível carregar os lotes. Verifique se a API está disponível.{' '}
+              <button className="text-link" onClick={() => setTentativaLotes((valor) => valor + 1)}>Tentar novamente</button>
+            </div>}
+            {estadoLotes === 'pronto' && (lots.length ? (
               <div className="grid">
-                {filtered.map((lot) => (
+                {lots.map((lot) => (
                   <Card
                     key={lot.id}
                     lot={lot}
@@ -277,7 +251,7 @@ export default function App() {
               <div className="empty">
                 Nenhum lote encontrado. Experimente alterar os filtros.
               </div>
-            )}
+            ))}
           </main>
         </>
       )}
@@ -291,13 +265,12 @@ export default function App() {
               <div className="detail-image">
                 <img
                   src={selected.image}
-                  alt={`Imagem ilustrativa: ${selected.title}`}
+                  alt={`Imagem do lote: ${selected.title}`}
                 />
               </div>
               <div className="panel">
                 <h2>Descrição</h2>
                 <p>{selected.description}</p>
-                <p>As informações e datas desta prévia são ilustrativas.</p>
               </div>
               <div className="panel">
                 <h2>Histórico de lances</h2>
@@ -312,7 +285,7 @@ export default function App() {
                   {selected.type.toUpperCase()}
                 </p>
                 <h1>{selected.title}</h1>
-                <p>Encerramento ilustrativo: {selected.end}</p>
+                <p>Encerramento: {selected.end} (horário de Brasília)</p>
                 <div className="divider" />
                 <p>{selected.bids ? 'Lance atual' : 'Valor inicial'}</p>
                 <strong className="price">{money(selected.value)}</strong>
@@ -331,9 +304,7 @@ export default function App() {
                   Entre e conclua seu cadastro para participar. A integração
                   ainda não está disponível.
                 </p>
-                <button className="text-link" onClick={() => go('profile')}>
-                  Conhecer o cadastro
-                </button>
+                <button className="text-link" onClick={() => go('profile')}>Conhecer o cadastro</button>
               </div>
             </aside>
           </div>

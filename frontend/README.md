@@ -1,12 +1,14 @@
 # Prévia do front-end
 
-Interface React em JavaScript para apresentar a direção visual e os fluxos. Os quatro lotes são fictícios e ficam apenas no navegador. Não são a carga exigida pelo desafio. As fotos são ilustrativas e não retratam lotes reais; dependem de conexão com a internet.
+Interface React em JavaScript. A lista de lotes consulta a API; há uma carga parcial de seis lotes fictícios e ainda falta a carga completa exigida pelo desafio. As imagens dependem das URLs cadastradas e de conexão com a internet.
 
 Fotos gratuitas sob a [licença Pexels](https://www.pexels.com/license/):
 - [Sedã](https://www.pexels.com/photo/a-silver-sedan-car-parked-on-the-road-4753032/), Garvin St. Villier.
 - [Veículo de passeio](https://www.pexels.com/photo/a-silver-sedan-car-parked-on-the-road-7400548/), Kamshotthat.
 - [Casa](https://www.pexels.com/photo/modern-house-exterior-7587880/), Max Vakhtbovych.
 - [Veículo de passeio](https://www.pexels.com/photo/a-silver-sedan-car-on-the-road-9827758/), Erik Mclean.
+- [Casa com jardim](https://www.pexels.com/photo/modern-minimalist-house-exterior-with-garden-30278097/), Pew Nguyen.
+- [Carro preto](https://www.pexels.com/photo/parked-black-vehicle-5180908/), Garvin St. Villier.
 
 Execute `npm install`, `npm run dev`, `npm test` e `npm run build` nesta pasta.
 
@@ -18,4 +20,4 @@ O botão permite entrar e sair; a tela mostra o usuário conectado. Após login 
 
 Para testar localmente, inicie o banco pelo Docker e a API conforme `backend/README.md`, na porta 5000; o Vite encaminha `/api` para `http://127.0.0.1:5000`. Reinicie o Vite após alterar sua configuração. Para outra implantação, `VITE_API_BASE_URL` define o endereço da API e o servidor deve estar configurado para receber requisições do frontend.
 
-Os lotes e a área administrativa continuam sendo prévias. Faltam integração da área administrativa, lances, histórico real, tempo restante e atualização por polling. Os botões que poderiam sugerir operações reais estão desabilitados. As datas e situações apresentadas são ilustrativas.
+A área administrativa continua sendo uma prévia. Faltam sua integração, lances, histórico real, tempo restante e atualização por polling. A tela de detalhes usa os dados recebidos na listagem; ainda não consulta um endpoint próprio de detalhes. Os botões de operações ainda não integradas estão desabilitados.

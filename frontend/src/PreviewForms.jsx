@@ -182,7 +182,7 @@ export function AdminPreview({ voltar, lots }) {
         </section>
       ) : (
         <div className="admin-list">
-          <h2>Lotes da prévia</h2>
+          <h2>Lotes exibidos na lista</h2>
           {lots.map((lot) => (
             <div className="admin-row" key={lot.id}>
               <div>
