@@ -1,6 +1,6 @@
 # Sistema de Leilões
 
-Projeto em desenvolvimento para um desafio técnico. A interface React consulta a listagem de lotes na API e inclui login Google e cadastro de perfil. Administração e lances ainda não estão integrados à interface.
+Projeto em desenvolvimento para um desafio técnico. A interface React consulta e cadastra lotes por meio da API e inclui login Google e cadastro de perfil. Os lances ainda não estão integrados à interface.
 
 ## Executar a prévia
 

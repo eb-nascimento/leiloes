@@ -583,6 +583,14 @@ footer p {
 .field input[aria-invalid='true'] {
   border-color: #b52222;
 }
+.check-field {
+  display: flex;
+  align-items: center;
+}
+.check-field input[type='checkbox'] {
+  width: auto;
+  margin: 0;
+}
 .field-error {
   color: #a21d1d !important;
   font-size: 12px !important;

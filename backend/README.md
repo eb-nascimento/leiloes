@@ -24,7 +24,7 @@ Quem já executou a versão anterior da carga deve executar primeiro `backend/da
 
 ## Autenticação administrativa
 
-Preencha `FIREBASE_PROJECT_ID` e `FIREBASE_ADMIN_EMAIL` no `.env` local. No PowerShell, execute `./backend/run-api.ps1` na raiz: esse script passa a configuração ao processo da API. O cliente deve enviar o ID token do Firebase no cabeçalho `Authorization: Bearer <token>`. A API verifica o token e exige e-mail verificado igual ao configurado; retorna 401 para token ausente ou inválido, 403 para usuário sem permissão e 503 se não puder verificar a autenticação. A verificação não consulta revogação do token. A interface ainda não está integrada ao Firebase.
+Preencha `FIREBASE_PROJECT_ID` e `FIREBASE_ADMIN_EMAIL` no `.env` local. No PowerShell, execute `./backend/run-api.ps1` na raiz: esse script passa a configuração ao processo da API. O cliente envia o ID token do Firebase no cabeçalho `Authorization: Bearer <token>`. A API verifica o token e exige e-mail verificado igual ao configurado; retorna 401 para token ausente ou inválido, 403 para usuário sem permissão e 503 se não puder verificar a autenticação. `GET /administracao/acesso` permite à interface consultar a permissão antes de exibir o formulário. A verificação não consulta revogação do token.
 
 Para testes com emulador, inicie `firebase emulators:start --only auth --project demo-leiloes`, use o mesmo ID de projeto no `.env` e defina no PowerShell `$env:ASPNETCORE_ENVIRONMENT = 'Development'` e `$env:FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9099'` antes de iniciar a API. Nunca use o emulador em produção: ele aceita tokens sem assinatura; a API bloqueia sua configuração fora de Development. Os serviços da API e do emulador ainda não estão no Compose.
 

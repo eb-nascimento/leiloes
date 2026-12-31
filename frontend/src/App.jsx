@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { AdminPreview, PerfilPreview } from './PreviewForms';
+import { PerfilPreview } from './PreviewForms';
+import AdminLogin from './AdminLogin';
 import { acompanharLogin, entrarComGoogle, sair } from './auth';
 import { consultarPerfil, salvarPerfil } from './perfilApi';
 import { listarLotes } from './lotesApi';
@@ -67,34 +68,46 @@ export default function App() {
       controller.abort();
     };
   }, [type, status, tentativaLotes]);
-  useEffect(() => acompanharLogin(
-    (user) => {
-      setUsuario(user);
-      setVerificandoLogin(false);
-    },
-    () => {
-      setErroLogin('Não foi possível iniciar o login. Confira a configuração e tente novamente.');
-      setVerificandoLogin(false);
-    },
-  ), []);
+  useEffect(
+    () =>
+      acompanharLogin(
+        (user) => {
+          setUsuario(user);
+          setVerificandoLogin(false);
+        },
+        () => {
+          setErroLogin(
+            'Não foi possível iniciar o login. Confira a configuração e tente novamente.',
+          );
+          setVerificandoLogin(false);
+        },
+      ),
+    [],
+  );
 
   useEffect(() => {
     let ativo = true;
     setPerfil(null);
     if (!usuario) {
       setEstadoPerfil('ocioso');
-      return () => { ativo = false; };
+      return () => {
+        ativo = false;
+      };
     }
     setEstadoPerfil('carregando');
-    consultarPerfil(usuario).then((resultado) => {
-      if (!ativo) return;
-      setPerfil(resultado);
-      setEstadoPerfil('pronto');
-      setPage(resultado.completo ? 'list' : 'profile');
-    }).catch(() => {
-      if (ativo) setEstadoPerfil('erro');
-    });
-    return () => { ativo = false; };
+    consultarPerfil(usuario)
+      .then((resultado) => {
+        if (!ativo) return;
+        setPerfil(resultado);
+        setEstadoPerfil('pronto');
+        setPage(resultado.completo ? 'list' : 'profile');
+      })
+      .catch(() => {
+        if (ativo) setEstadoPerfil('erro');
+      });
+    return () => {
+      ativo = false;
+    };
   }, [usuario, tentativaPerfil]);
 
   const concluirCadastro = async (dados) => {
@@ -115,9 +128,13 @@ export default function App() {
       }
     } catch (error) {
       if (error.code === 'auth/popup-closed-by-user') {
-        setErroLogin('A janela de login foi fechada. Tente novamente quando quiser.');
+        setErroLogin(
+          'A janela de login foi fechada. Tente novamente quando quiser.',
+        );
       } else {
-        setErroLogin('Não foi possível entrar ou sair. Confira sua conexão e tente novamente.');
+        setErroLogin(
+          'Não foi possível entrar ou sair. Confira sua conexão e tente novamente.',
+        );
       }
     } finally {
       setProcessandoLogin(false);
@@ -133,7 +150,10 @@ export default function App() {
         <div className="header-inner">
           <button
             className="brand"
-            onClick={() => { setType('Todos'); go('list'); }}
+            onClick={() => {
+              setType('Todos');
+              go('list');
+            }}
             aria-label="Leva, página inicial"
           >
             <span className="brand-word">
@@ -142,28 +162,98 @@ export default function App() {
             <small>leilões</small>
           </button>
           <nav aria-label="Navegação principal">
-            <button aria-current={page === 'list' && type === 'Todos' ? 'page' : undefined} onClick={() => { setType('Todos'); go('list'); }}>Todos os lotes</button>
-            <button aria-current={page === 'list' && type === 'Veículo' ? 'page' : undefined} onClick={() => { setType('Veículo'); go('list'); }}>Veículos</button>
-            <button aria-current={page === 'list' && type === 'Imóvel' ? 'page' : undefined} onClick={() => { setType('Imóvel'); go('list'); }}>Imóveis</button>
-            <button aria-current={page === 'admin' ? 'page' : undefined} onClick={() => go('admin')}>Administração</button>
+            <button
+              aria-current={
+                page === 'list' && type === 'Todos' ? 'page' : undefined
+              }
+              onClick={() => {
+                setType('Todos');
+                go('list');
+              }}
+            >
+              Todos os lotes
+            </button>
+            <button
+              aria-current={
+                page === 'list' && type === 'Veículo' ? 'page' : undefined
+              }
+              onClick={() => {
+                setType('Veículo');
+                go('list');
+              }}
+            >
+              Veículos
+            </button>
+            <button
+              aria-current={
+                page === 'list' && type === 'Imóvel' ? 'page' : undefined
+              }
+              onClick={() => {
+                setType('Imóvel');
+                go('list');
+              }}
+            >
+              Imóveis
+            </button>
+            <button
+              aria-current={page === 'admin' ? 'page' : undefined}
+              onClick={() => go('admin')}
+            >
+              Administração
+            </button>
           </nav>
-          {usuario && page !== 'profile' && <button className="profile-link" onClick={() => go('profile')}>Meu cadastro</button>}
-          {usuario && page === 'profile' && <span className="profile-current" aria-current="page">Meu cadastro</span>}
-          <button className="login" onClick={alterarLogin} disabled={verificandoLogin || processandoLogin}>
-            {verificandoLogin ? 'Verificando...' : processandoLogin ? 'Aguarde...' : usuario ? 'Sair' : 'Entrar com Google'}
+          {usuario && page !== 'profile' && (
+            <button className="profile-link" onClick={() => go('profile')}>
+              Meu cadastro
+            </button>
+          )}
+          {usuario && page === 'profile' && (
+            <span className="profile-current" aria-current="page">
+              Meu cadastro
+            </span>
+          )}
+          <button
+            className="login"
+            onClick={alterarLogin}
+            disabled={verificandoLogin || processandoLogin}
+          >
+            {verificandoLogin
+              ? 'Verificando...'
+              : processandoLogin
+                ? 'Aguarde...'
+                : usuario
+                  ? 'Sair'
+                  : 'Entrar com Google'}
           </button>
         </div>
       </header>
       <div className="notice" role="status">
         Lances e detalhes completos ainda não estão integrados.
       </div>
-      {usuario && <div className="notice" role="status">Conectado como {usuario.email || usuario.displayName || 'usuário'}</div>}
-      {erroLogin && <div className="notice field-error" role="alert">{erroLogin}</div>}
-      {estadoPerfil === 'carregando' && <div className="notice" role="status">Consultando seu cadastro...</div>}
-      {estadoPerfil === 'erro' && <div className="notice" role="alert">
-        Não foi possível consultar seu cadastro. Verifique se a API está disponível.{' '}
-        <button onClick={() => setTentativaPerfil((valor) => valor + 1)}>Tentar novamente</button>
-      </div>}
+      {usuario && (
+        <div className="notice" role="status">
+          Conectado como {usuario.email || usuario.displayName || 'usuário'}
+        </div>
+      )}
+      {erroLogin && (
+        <div className="notice field-error" role="alert">
+          {erroLogin}
+        </div>
+      )}
+      {estadoPerfil === 'carregando' && (
+        <div className="notice" role="status">
+          Consultando seu cadastro...
+        </div>
+      )}
+      {estadoPerfil === 'erro' && (
+        <div className="notice" role="alert">
+          Não foi possível consultar seu cadastro. Verifique se a API está
+          disponível.{' '}
+          <button onClick={() => setTentativaPerfil((valor) => valor + 1)}>
+            Tentar novamente
+          </button>
+        </div>
+      )}
       {page === 'list' && (
         <>
           <section className="hero">
@@ -188,15 +278,21 @@ export default function App() {
           <main className="container" id="lotes">
             <div className="section-heading">
               <div>
-                <h2>{type === 'Veículo' ? 'Veículos' : type === 'Imóvel' ? 'Imóveis' : 'Lotes em destaque'}</h2>
+                <h2>
+                  {type === 'Veículo'
+                    ? 'Veículos'
+                    : type === 'Imóvel'
+                      ? 'Imóveis'
+                      : 'Lotes em destaque'}
+                </h2>
                 <p>Encontre um lote para você.</p>
               </div>
-              {estadoLotes === 'pronto' && <span className="result-count" role="status" aria-live="polite">
-                {lots.length}{' '}
-                {lots.length === 1
-                  ? 'lote encontrado'
-                  : 'lotes encontrados'}
-              </span>}
+              {estadoLotes === 'pronto' && (
+                <span className="result-count" role="status" aria-live="polite">
+                  {lots.length}{' '}
+                  {lots.length === 1 ? 'lote encontrado' : 'lotes encontrados'}
+                </span>
+              )}
             </div>
             <div className="filters">
               <label>
@@ -229,29 +325,42 @@ export default function App() {
                 Limpar filtros
               </button>
             </div>
-            {estadoLotes === 'carregando' && <div className="empty" role="status">Carregando lotes...</div>}
-            {estadoLotes === 'erro' && <div className="empty" role="alert">
-              Não foi possível carregar os lotes. Verifique se a API está disponível.{' '}
-              <button className="text-link" onClick={() => setTentativaLotes((valor) => valor + 1)}>Tentar novamente</button>
-            </div>}
-            {estadoLotes === 'pronto' && (lots.length ? (
-              <div className="grid">
-                {lots.map((lot) => (
-                  <Card
-                    key={lot.id}
-                    lot={lot}
-                    open={(l) => {
-                      setSelected(l);
-                      go('detail');
-                    }}
-                  />
-                ))}
+            {estadoLotes === 'carregando' && (
+              <div className="empty" role="status">
+                Carregando lotes...
               </div>
-            ) : (
-              <div className="empty">
-                Nenhum lote encontrado. Experimente alterar os filtros.
+            )}
+            {estadoLotes === 'erro' && (
+              <div className="empty" role="alert">
+                Não foi possível carregar os lotes. Verifique se a API está
+                disponível.{' '}
+                <button
+                  className="text-link"
+                  onClick={() => setTentativaLotes((valor) => valor + 1)}
+                >
+                  Tentar novamente
+                </button>
               </div>
-            ))}
+            )}
+            {estadoLotes === 'pronto' &&
+              (lots.length ? (
+                <div className="grid">
+                  {lots.map((lot) => (
+                    <Card
+                      key={lot.id}
+                      lot={lot}
+                      open={(l) => {
+                        setSelected(l);
+                        go('detail');
+                      }}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="empty">
+                  Nenhum lote encontrado. Experimente alterar os filtros.
+                </div>
+              ))}
           </main>
         </>
       )}
@@ -304,22 +413,29 @@ export default function App() {
                   Entre e conclua seu cadastro para participar. A integração
                   ainda não está disponível.
                 </p>
-                <button className="text-link" onClick={() => go('profile')}>Conhecer o cadastro</button>
+                <button className="text-link" onClick={() => go('profile')}>
+                  Conhecer o cadastro
+                </button>
               </div>
             </aside>
           </div>
         </main>
       )}
       {page === 'admin' && (
-        <AdminPreview voltar={() => go('list')} lots={lots} />
+        <AdminLogin
+          voltar={() => go('list')}
+          aoCadastrar={() => setTentativaLotes((valor) => valor + 1)}
+        />
       )}
-      {page === 'profile' && <PerfilPreview
-        key={usuario?.uid || 'visitante'}
-        voltar={() => go('list')}
-        perfil={perfil}
-        conectado={Boolean(usuario) && estadoPerfil === 'pronto'}
-        salvar={concluirCadastro}
-      />}
+      {page === 'profile' && (
+        <PerfilPreview
+          key={usuario?.uid || 'visitante'}
+          voltar={() => go('list')}
+          perfil={perfil}
+          conectado={Boolean(usuario) && estadoPerfil === 'pronto'}
+          salvar={concluirCadastro}
+        />
+      )}
       <footer>
         <div className="container footer-inner">
           <div>
