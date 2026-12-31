@@ -1,6 +1,6 @@
 # API de leilões
 
-Esta é uma estrutura inicial em ASP.NET Core. A listagem `GET /lotes` aceita os filtros `tipo` (veiculo ou imovel) e `situacao` (em_breve, aberto ou encerrado). `POST /lotes` exige token Firebase válido com e-mail verificado correspondente ao administrador configurado. Os projetos usam .NET 10 LTS.
+Esta é uma estrutura inicial em ASP.NET Core. A listagem `GET /lotes` aceita os filtros `tipo` (veiculo ou imovel) e `situacao` (em_breve, aberto ou encerrado). `POST /lotes` exige token Firebase válido com e-mail verificado correspondente ao administrador configurado. `GET /perfil` consulta o cadastro associado ao usuário autenticado; `POST /perfil` cadastra nome e CPF após validar o token e o CPF. Os projetos usam .NET 10 LTS.
 
 Com um SDK compatível instalado, execute `dotnet build` em `backend/Leiloes.Api`. O projeto inclui o provedor PostgreSQL do Entity Framework Core, entidades e uma migração inicial. Defina a variável `ConnectionStrings__Leiloes` no ambiente com uma string de conexão PostgreSQL, por exemplo `Host=localhost;Port=5432;Database=leiloes;Username=USUARIO;Password=SENHA`, substituindo os marcadores por credenciais locais. Não salve credenciais reais no repositório. A configuração é usada quando o contexto é solicitado; ainda não testa conexão ao iniciar.
 
@@ -10,7 +10,7 @@ Na raiz do projeto, copie `.env.example` para `.env` e escolha uma senha local. 
 
 Para testar a conexão, configure `ConnectionStrings__Leiloes` no terminal com os mesmos dados do banco e execute `dotnet run --project backend/Leiloes.DbCheck`. O programa utiliza o contexto da API e informa se conseguiu abrir a conexão. O arquivo `compose.yaml` atual prepara somente o banco; os demais serviços ainda serão adicionados.
 
-Para criar as tabelas em um banco novo, execute `dotnet tool restore` na raiz e, com a variável de conexão configurada, `dotnet tool run dotnet-ef database update --project backend/Leiloes.Api`. A migração cria as tabelas e o histórico de migrações; não inclui dados fictícios. O CPF é armazenado com 11 dígitos e índice único; a validação dos dígitos verificadores ainda deve ser implementada na API.
+Para criar as tabelas em um banco novo, execute `dotnet tool restore` na raiz e, com a variável de conexão configurada, `dotnet tool run dotnet-ef database update --project backend/Leiloes.Api`. A migração cria as tabelas e o histórico de migrações; não inclui dados fictícios. A API valida o CPF e o armazena com 11 dígitos; o índice único no banco impede duplicações.
 
 ## Autenticação administrativa
 

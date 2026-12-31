@@ -26,11 +26,27 @@ function formatarCpf(value) {
     .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
 }
 
-export function PerfilPreview({ voltar }) {
-  const [nome, setNome] = useState('');
-  const [cpf, setCpf] = useState('');
+export function PerfilPreview({ voltar, perfil, salvar, conectado }) {
+  const [nome, setNome] = useState(perfil?.nome || '');
+  const [cpf, setCpf] = useState(formatarCpf(perfil?.cpf || ''));
   const [tocado, setTocado] = useState(false);
+  const [erro, setErro] = useState('');
+  const [salvando, setSalvando] = useState(false);
   const erroCpf = tocado && !cpfValido(cpf);
+  const enviar = async (event) => {
+    event.preventDefault();
+    setTocado(true);
+    if (!nome.trim() || !cpfValido(cpf)) return;
+    setSalvando(true);
+    setErro('');
+    try {
+      await salvar({ nome: nome.trim(), cpf: cpf.replace(/\D/g, '') });
+    } catch (error) {
+      setErro(error.message || 'Não foi possível salvar. Tente novamente.');
+    } finally {
+      setSalvando(false);
+    }
+  };
   return (
     <main className="container form-page">
       <button className="back" onClick={voltar}>
@@ -38,19 +54,18 @@ export function PerfilPreview({ voltar }) {
       </button>
       <div className="form-layout">
         <section>
-          <h1>Complete seu cadastro</h1>
+          <h1>{perfil?.completo ? 'Seu cadastro' : 'Complete seu cadastro'}</h1>
           <p>
             Antes de dar lances, informe seu nome e CPF. Na demonstração, use
             dados fictícios.
           </p>
-          <div className="preview-box" role="note">
-            Prévia do formulário: os dados não são enviados nem salvos.
-          </div>
-          <form onSubmit={(e) => e.preventDefault()} noValidate>
+          {!conectado && <div className="preview-box" role="note">Entre com Google para salvar seu cadastro.</div>}
+          <form onSubmit={enviar} noValidate>
             <label className="field">
               Nome completo
               <input
                 value={nome}
+                disabled={perfil?.completo}
                 onChange={(e) => setNome(e.target.value)}
                 autoComplete="name"
                 placeholder="Digite seu nome completo"
@@ -60,6 +75,7 @@ export function PerfilPreview({ voltar }) {
               CPF
               <input
                 value={cpf}
+                disabled={perfil?.completo}
                 onChange={(e) => setCpf(formatarCpf(e.target.value))}
                 onBlur={() => setTocado(true)}
                 inputMode="numeric"
@@ -74,13 +90,10 @@ export function PerfilPreview({ voltar }) {
                 ? 'Informe um CPF válido com 11 dígitos.'
                 : 'Para testar, use um CPF fictício válido. A validação não confirma titularidade.'}
             </p>
-            <button className="primary" disabled>
-              Salvar cadastro
-            </button>
-            <p className="field-help">
-              O salvamento estará disponível após a integração com a conta
-              Google e a API.
-            </p>
+            {erro && <p className="field-error" role="alert">{erro}</p>}
+            {!perfil?.completo && <button className="primary" disabled={!conectado || salvando}>
+              {salvando ? 'Salvando...' : 'Salvar cadastro'}
+            </button>}
           </form>
         </section>
         <aside className="form-aside">

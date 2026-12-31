@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AdminPreview, PerfilPreview } from './PreviewForms';
 import { acompanharLogin, entrarComGoogle, sair } from './auth';
+import { consultarPerfil, salvarPerfil } from './perfilApi';
 
 // Dados locais apenas para visualizar a interface; não representam leilões reais.
 const lots = [
@@ -88,6 +89,9 @@ export default function App() {
   const [verificandoLogin, setVerificandoLogin] = useState(true);
   const [processandoLogin, setProcessandoLogin] = useState(false);
   const [erroLogin, setErroLogin] = useState('');
+  const [perfil, setPerfil] = useState(null);
+  const [estadoPerfil, setEstadoPerfil] = useState('ocioso');
+  const [tentativaPerfil, setTentativaPerfil] = useState(0);
   const [page, setPage] = useState('list');
   const [selected, setSelected] = useState(null);
   const [type, setType] = useState('Todos');
@@ -103,12 +107,41 @@ export default function App() {
     },
   ), []);
 
+  useEffect(() => {
+    let ativo = true;
+    setPerfil(null);
+    if (!usuario) {
+      setEstadoPerfil('ocioso');
+      return () => { ativo = false; };
+    }
+    setEstadoPerfil('carregando');
+    consultarPerfil(usuario).then((resultado) => {
+      if (!ativo) return;
+      setPerfil(resultado);
+      setEstadoPerfil('pronto');
+      setPage(resultado.completo ? 'list' : 'profile');
+    }).catch(() => {
+      if (ativo) setEstadoPerfil('erro');
+    });
+    return () => { ativo = false; };
+  }, [usuario, tentativaPerfil]);
+
+  const concluirCadastro = async (dados) => {
+    const resultado = await salvarPerfil(usuario, dados);
+    setPerfil(resultado);
+    setPage('list');
+  };
+
   const alterarLogin = async () => {
     setProcessandoLogin(true);
     setErroLogin('');
     try {
-      if (usuario) await sair();
-      else await entrarComGoogle();
+      if (usuario) {
+        await sair();
+        setPage('list');
+      } else {
+        await entrarComGoogle();
+      }
     } catch (error) {
       if (error.code === 'auth/popup-closed-by-user') {
         setErroLogin('A janela de login foi fechada. Tente novamente quando quiser.');
@@ -146,17 +179,22 @@ export default function App() {
             <button onClick={() => go('list')}>Explorar lotes</button>
             <button onClick={() => go('admin')}>Administração</button>
           </nav>
-          {usuario && <button onClick={() => go('profile')}>Ver cadastro</button>}
+          {usuario && <button className="profile-link" onClick={() => go('profile')}>Ver cadastro</button>}
           <button className="login" onClick={alterarLogin} disabled={verificandoLogin || processandoLogin}>
             {verificandoLogin ? 'Verificando...' : processandoLogin ? 'Aguarde...' : usuario ? 'Sair' : 'Entrar com Google'}
           </button>
         </div>
       </header>
       <div className="notice" role="status">
-        Prévia visual · Lotes fictícios. Cadastro e lances ainda não estão integrados.
+        Prévia visual · Lotes fictícios. Lances ainda não estão integrados.
       </div>
       {usuario && <div className="notice" role="status">Conectado como {usuario.email || usuario.displayName || 'usuário'}</div>}
       {erroLogin && <div className="notice field-error" role="alert">{erroLogin}</div>}
+      {estadoPerfil === 'carregando' && <div className="notice" role="status">Consultando seu cadastro...</div>}
+      {estadoPerfil === 'erro' && <div className="notice" role="alert">
+        Não foi possível consultar seu cadastro. Verifique se a API está disponível.{' '}
+        <button onClick={() => setTentativaPerfil((valor) => valor + 1)}>Tentar novamente</button>
+      </div>}
       {page === 'list' && (
         <>
           <section className="hero">
@@ -304,7 +342,13 @@ export default function App() {
       {page === 'admin' && (
         <AdminPreview voltar={() => go('list')} lots={lots} />
       )}
-      {page === 'profile' && <PerfilPreview voltar={() => go('list')} />}
+      {page === 'profile' && <PerfilPreview
+        key={usuario?.uid || 'visitante'}
+        voltar={() => go('list')}
+        perfil={perfil}
+        conectado={Boolean(usuario) && estadoPerfil === 'pronto'}
+        salvar={concluirCadastro}
+      />}
       <footer>
         <div className="container footer-inner">
           <div>

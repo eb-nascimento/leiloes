@@ -82,7 +82,8 @@ nav button:hover,
 .clear:hover {
   color: #007a6b;
 }
-.login {
+.login,
+.profile-link {
   border: 1px solid #128e80;
   border-radius: 6px;
   background: #fff;
@@ -90,6 +91,10 @@ nav button:hover,
   padding: 12px 18px;
   font-weight: 700;
   font-size: 13px;
+}
+.profile-link:hover {
+  background: #e9f5f1;
+  border-color: #08796d;
 }
 .notice {
   text-align: center;
@@ -436,10 +441,17 @@ footer p {
     padding: 5px 0;
     font-size: 13px;
   }
-  .login {
+  .login,
+  .profile-link {
     margin-left: auto;
     font-size: 11px;
     padding: 10px;
+  }
+  .profile-link {
+    margin-left: auto;
+  }
+  .profile-link + .login {
+    margin-left: 0;
   }
   .hero-inner {
     display: block;

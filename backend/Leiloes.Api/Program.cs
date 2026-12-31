@@ -11,6 +11,7 @@ if (!builder.Environment.IsDevelopment() && !string.IsNullOrWhiteSpace(Environme
 builder.Services.AddControllers();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<LoteService>();
+builder.Services.AddSingleton<IdentidadeFirebase>();
 builder.Services.AddSingleton<AdministradorFirebase>();
 builder.Services.AddDbContext<LeiloesDbContext>(options =>
 {

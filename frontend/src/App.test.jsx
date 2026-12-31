@@ -1,8 +1,9 @@
 import React from 'react';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { acompanharLogin, entrarComGoogle, sair } from './auth';
+import { consultarPerfil, salvarPerfil } from './perfilApi';
 
 vi.mock('./auth', () => ({
   acompanharLogin: vi.fn((onChange) => {
@@ -12,6 +13,7 @@ vi.mock('./auth', () => ({
   entrarComGoogle: vi.fn(),
   sair: vi.fn(),
 }));
+vi.mock('./perfilApi', () => ({ consultarPerfil: vi.fn(), salvarPerfil: vi.fn() }));
 
 afterEach(cleanup);
 describe('interface de lotes', () => {
@@ -73,14 +75,45 @@ describe('login', () => {
     expect(entrarComGoogle).toHaveBeenCalled();
   });
 
-  it('mostra o usuário autenticado e permite sair', () => {
+  it('abre cadastro quando o perfil está incompleto e salva', async () => {
+    acompanharLogin.mockImplementationOnce((onChange) => {
+      onChange({ uid: 'novo', email: 'novo@example.com' });
+      return () => {};
+    });
+    consultarPerfil.mockResolvedValueOnce({ completo: false });
+    salvarPerfil.mockResolvedValueOnce({ completo: true, nome: 'Pessoa', cpf: '52998224725' });
+    render(<App />);
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Complete seu cadastro' })).toBeInTheDocument());
+    fireEvent.change(screen.getByLabelText('Nome completo'), { target: { value: 'Pessoa' } });
+    fireEvent.change(screen.getByLabelText('CPF'), { target: { value: '52998224725' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar cadastro' }));
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Lotes em destaque' })).toBeInTheDocument());
+    expect(salvarPerfil).toHaveBeenCalledWith(expect.objectContaining({ uid: 'novo' }), { nome: 'Pessoa', cpf: '52998224725' });
+  });
+
+  it('mantém a lista para perfil completo e permite sair', async () => {
     acompanharLogin.mockImplementationOnce((onChange) => {
       onChange({ email: 'pessoa@example.com' });
       return () => {};
     });
+    consultarPerfil.mockResolvedValueOnce({ completo: true, nome: 'Pessoa' });
     render(<App />);
     expect(screen.getByText('Conectado como pessoa@example.com')).toBeInTheDocument();
+    await waitFor(() => expect(consultarPerfil).toHaveBeenCalled());
+    await screen.findByRole('heading', { name: 'Lotes em destaque' });
+    expect(screen.queryByRole('heading', { name: 'Complete seu cadastro' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Sair' }));
     expect(sair).toHaveBeenCalled();
+  });
+
+  it('mostra erro ao falhar a consulta e permite tentar novamente', async () => {
+    acompanharLogin.mockImplementationOnce((onChange) => {
+      onChange({ email: 'pessoa@example.com' });
+      return () => {};
+    });
+    consultarPerfil.mockRejectedValueOnce(new Error('API indisponível')).mockResolvedValueOnce({ completo: false });
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Tentar novamente' }));
+    expect(await screen.findByRole('heading', { name: 'Complete seu cadastro' })).toBeInTheDocument();
   });
 });
